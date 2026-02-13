@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для моей Кеши ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    font-family: 'Press Start 2P', cursive;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* 💕 сердечки */
+.heart {
+    position: fixed;
+    bottom: -20px;
+    color: rgba(255, 0, 100, 0.4);
+    font-size: 20px;
+    animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); opacity:1; }
+    to { transform: translateY(-110vh); opacity:0; }
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 90%;
+    max-width: 380px;
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    color: #ff4d6d;
+    font-size: 18px;
+}
+
+.minion {
+    width: 140px;
+    margin: 10px;
+}
+
+#question {
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+button {
+    padding: 10px 15px;
+    font-size: 12px;
+    margin: 10px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+}
+
+#yesBtn {
+    background-color: #ff4d6d;
+    color: white;
+}
+
+#noBtn {
+    background-color: #ccc;
+    position: absolute;
+}
+
+#success {
+    display: none;
+    font-size: 12px;
+    color: #ff4d6d;
+    margin-top: 20px;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+
+    <!-- ПЕРВЫЙ ЭКРАН -->
+    <div id="firstScreen">
+        <h1>СОЛНЫШКО ☀️</h1>
+
+        <img class="minion" src="https://media.giphy.com/media/6Ee25N9KcBPtSrJFVz/giphy.gif">
+        <img class="minion" src="https://media.giphy.com/media/Y1ZZNwUbyVXjd0JlsR/giphy.gif">
+
+        <div id="question">
+            Моя дорогая Айдана... Будешь ли моей валентинкой? 💌
+        </div>
+
+        <div class="buttons">
+            <button id="yesBtn">Да 💖</button>
+            <button id="noBtn">Нет 🙈</button>
+        </div>
+    </div>
+
+    <!-- ВТОРОЙ ЭКРАН -->
+    <div id="success">
+        УРАААА 😭❤️<br><br>
+        Я САМЫЙ СЧАСТЛИВЫЙ ПАРЕНЬ НА СВЕТЕ!!! 💘<br><br>
+        ВСТРЕЧАЕМСЯ ЗАВТРА У ЛИФТА В КАЛАНЕ 💕<br><br>
+        А МАЛЕНЬКИЙ ПОДАРОК Я УЖЕ ОТПРАВИЛ В ВАЛИКЕ :3🎁<br><br>
+
+        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" width="200">
+    </div>
+
+    <!-- 🎷 РОМАНТИЧЕСКИЙ ДЖАЗ -->
+    <audio id="music" preload="auto"
+    src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+    </audio>
+
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const firstScreen = document.getElementById("firstScreen");
+const success = document.getElementById("success");
+const music = document.getElementById("music");
+
+let noSize = 12;
+let yesSize = 12;
+let clickCount = 0;
+
+const phrases = [
+    "Ты точно уверена? 🥺",
+    "Может всё-таки дааа? 😭",
+    "Ну пожалуйстааа 💕",
+    "Последний шанс подумать 😏"
+];
+
+noBtn.addEventListener("click", () => {
+
+    if (clickCount < phrases.length) {
+        noBtn.textContent = phrases[clickCount];
+    }
+
+    if (noSize > 6) {
+        noSize -= 1;
+        noBtn.style.fontSize = noSize + "px";
+    }
+
+    yesSize += 4;
+    yesBtn.style.fontSize = yesSize + "px";
+
+    const x = Math.random() * 200 - 100;
+    const y = Math.random() * 200 - 100;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+    clickCount++;
+});
+
+yesBtn.addEventListener("click", () => {
+
+    firstScreen.style.display = "none"; // скрываем всё первое
+    success.style.display = "block";
+
+    music.currentTime = 0;
+    music.play().catch(() => {});
+
+    startConfetti();
+});
+
+/* 💕 сердечки */
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = Math.random() * 20 + 10 + "px";
+    heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+    document.body.appendChild(heart);
+
+    setTimeout(() => { heart.remove(); }, 6000);
+}
+
+setInterval(createHeart, 300);
+
+/* 🎉 конфетти */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let pieces = [];
+
+function startConfetti() {
+    for (let i = 0; i < 150; i++) {
+        pieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 8 + 2,
+            speed: Math.random() * 3 + 2
+        });
+    }
+    animate();
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+        ctx.fillStyle = "hsl(" + Math.random()*360 + ",100%,50%)";
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        p.y += p.speed;
+        if (p.y > canvas.height) p.y = 0;
+    });
+    requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
